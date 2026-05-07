@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Whitegold — HR Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#B8962E;--gold-light:#E8C96A;--gold-pale:#FDF6E3;--gold-dark:#7A610A;
+  --ink:#1A1814;--ink-2:#3D3A34;--ink-3:#6B6660;--ink-4:#9E9891;
+  --surface:#FEFCF8;--surface-2:#F7F3EB;--surface-3:#EDE8DC;
+  --white:#FFFFFF;
+  --green:#2A6B3C;--green-light:#EBF5EE;
+  --amber:#7A4A0A;--amber-light:#FDF0DC;
+  --red:#8B1A1A;--red-light:#FCEAEA;
+  --blue:#1A3A6B;--blue-light:#EAF0FD;
+  --purple:#3D1A6B;--purple-light:#F0EAFD;
+  --border:rgba(184,150,46,0.18);
+  --border-2:rgba(184,150,46,0.32);
+  --shadow:0 2px 12px rgba(26,24,20,0.08);
+  --shadow-lg:0 8px 32px rgba(26,24,20,0.12);
+  --radius:8px;--radius-lg:14px;--radius-xl:20px;
+  --font:'DM Sans',sans-serif;
+  --font-serif:'DM Serif Display',serif;
+  --sidebar-w:220px;
+  --topbar-h:58px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--surface-2);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--ink);z-index:200;display:flex;align-items:center;padding:0 20px;gap:16px;border-bottom:1px solid rgba(184,150,46,0.3)}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:18px;height:18px;fill:var(--ink)}
+.logo-text{font-family:var(--font-serif);font-size:17px;color:var(--white);letter-spacing:0.3px}
+.logo-text span{color:var(--gold-light)}
+.topbar-divider{width:1px;height:28px;background:rgba(255,255,255,0.12);margin:0 4px}
+.topbar-nav{display:flex;gap:2px;flex:1}
+.tnav-btn{background:none;border:none;padding:6px 12px;border-radius:6px;font-size:13px;font-family:var(--font);color:rgba(255,255,255,0.55);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap}
+.tnav-btn:hover{color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.07)}
+.tnav-btn.active{color:var(--gold-light);background:rgba(184,150,46,0.15)}
+.tnav-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.branch-sel{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.8);padding:5px 10px;border-radius:6px;font-size:12px;font-family:var(--font);cursor:pointer}
+.branch-sel option{background:var(--ink);color:var(--white)}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;flex-shrink:0}
+.notif-btn{background:none;border:none;cursor:pointer;padding:4px;color:rgba(255,255,255,0.55);position:relative}
+.notif-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:#E24B4A;position:absolute;top:2px;right:2px;border:1.5px solid var(--ink)}
+
+/* ── LAYOUT ── */
+.app-body{margin-top:var(--topbar-h);display:flex;min-height:calc(100vh - var(--topbar-h))}
+.sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);flex-shrink:0;padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto}
+.sidebar-section{font-size:10px;font-weight:600;color:var(--ink-4);letter-spacing:1px;text-transform:uppercase;padding:10px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--ink-3);transition:all 0.15s;border:none;background:none;width:100%;text-align:left;font-family:var(--font)}
+.nav-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.nav-item:hover{background:var(--surface-2);color:var(--ink)}
+.nav-item.active{background:var(--gold-pale);color:var(--gold-dark);font-weight:500}
+.nav-item.active svg{stroke:var(--gold)}
+.nav-badge{margin-left:auto;background:var(--red-light);color:var(--red);font-size:10px;font-weight:600;padding:1px 6px;border-radius:10px}
+.nav-badge.amber{background:var(--amber-light);color:var(--amber)}
+.nav-badge.green{background:var(--green-light);color:var(--green)}
+
+.sidebar-stats{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:12px}
+.stat-row .lbl{color:var(--ink-4)}
+.stat-row .val{font-weight:600;color:var(--ink-2)}
+
+.content{flex:1;padding:24px;overflow-x:hidden}
+.page{display:none}
+.page.active{display:block}
+
+/* ── SHARED COMPONENTS ── */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:12px}
+.page-title{font-family:var(--font-serif);font-size:22px;color:var(--ink);line-height:1.2}
+.page-title small{display:block;font-family:var(--font);font-size:13px;color:var(--ink-3);font-weight:400;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);font-size:13px;font-family:var(--font);cursor:pointer;border:none;transition:all 0.15s;font-weight:500}
+.btn-primary{background:var(--gold);color:var(--ink);font-weight:600}
+.btn-primary:hover{background:var(--gold-dark);color:var(--white)}
+.btn-secondary{background:var(--white);color:var(--ink-2);border:1px solid var(--border-2)}
+.btn-secondary:hover{background:var(--surface-2)}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid rgba(139,26,26,0.15)}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.metric-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold)}
+.metric-lbl{font-size:11px;color:var(--ink-4);font-weight:500;letter-spacing:0.3px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.metric-lbl svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.metric-val{font-size:26px;font-weight:600;color:var(--ink);line-height:1}
+.metric-sub{font-size:12px;color:var(--ink-4);margin-top:5px}
+
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title-left{display:flex;align-items:center;gap:7px}
+.card-title svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-gold{background:var(--gold-pale);color:var(--gold-dark);border:1px solid rgba(184,150,46,0.3)}
+.badge-gray{background:var(--surface-3);color:var(--ink-3)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--ink-4);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--border);color:var(--ink-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--gold-pale)}
+.tbl-wrap{overflow-x:auto}
+
+.prog-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;display:inline-block}
+.prog-fill{height:100%;border-radius:3px;background:var(--gold);transition:width 0.4s}
+
+input[type=text],input[type=date],input[type=email],input[type=number],select,textarea{
+  width:100%;padding:8px 11px;border:1px solid var(--border-2);border-radius:var(--radius);
+  font-family:var(--font);font-size:13px;color:var(--ink);background:var(--white);
+  transition:border-color 0.15s
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,150,46,0.12)}
+textarea{resize:vertical;min-height:80px;line-height:1.55}
+label.field-lbl{display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin-bottom:4px}
+label.field-lbl span{color:var(--red)}
+.field{margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.pill-check{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border-2);border-radius:6px;cursor:pointer;font-size:12px;color:var(--ink-3);transition:all 0.12s;user-select:none}
+.pill-check:hover{border-color:var(--gold)}
+.pill-check.on{background:var(--gold-pale);border-color:var(--gold);color:var(--gold-dark);font-weight:500}
+.pill-check input{display:none}
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+
+.filter-bar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.filter-chip{background:var(--white);border:1px solid var(--border-2);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;color:var(--ink-3);transition:all 0.12s}
+.filter-chip:hover{border-color:var(--gold);color:var(--ink)}
+.filter-chip.active{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+
+.search-box{position:relative;flex:1;max-width:300px}
+.search-box input{padding-left:32px}
+.search-box svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--ink-4);fill:none;stroke-width:2;pointer-events:none}
+
+.empty{text-align:center;padding:40px;color:var(--ink-4)}
+.empty svg{width:40px;height:40px;stroke:var(--border-2);fill:none;stroke-width:1.5;margin:0 auto 10px;display:block}
+
+.avatar-circle{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--white);padding:10px 20px;border-radius:var(--radius-lg);font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);animation:toastIn 0.25s ease;border-left:3px solid var(--gold)}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,24,20,0.55);z-index:500;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-xl);padding:24px;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title{font-family:var(--font-serif);font-size:18px;color:var(--ink)}
+.modal-close{background:none;border:none;cursor:pointer;padding:4px;color:var(--ink-3);border-radius:6px}
+.modal-close:hover{background:var(--surface-2)}
+.modal-close svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ── OVERVIEW ── */
+.branch-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.branch-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;cursor:pointer;transition:all 0.15s;position:relative}
+.branch-card:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:var(--shadow)}
+.branch-card.alert{border-left:3px solid #E24B4A}
+.bc-name{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.bc-count{font-size:20px;font-weight:600;color:var(--ink)}
+.bc-role{font-size:11px;color:var(--ink-4);margin-bottom:8px}
+.bc-bar{height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden;margin-top:6px}
+.bc-fill{height:100%;border-radius:2px}
+
+.activity-feed{display:flex;flex-direction:column;gap:0}
+.af-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.af-item:last-child{border-bottom:none}
+.af-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.af-text{font-size:13px;color:var(--ink-2);line-height:1.5}
+.af-meta{font-size:11px;color:var(--ink-4);margin-top:2px}
+
+/* ── EMPLOYEES ── */
+.emp-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s}
+.emp-card:hover{border-color:var(--gold);box-shadow:var(--shadow)}
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.emp-info{flex:1;min-width:0}
+.emp-name{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-role{font-size:12px;color:var(--ink-4)}
+.emp-badges{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+
+/* ── PERFORMANCE ── */
+.perf-ring{display:flex;align-items:center;justify-content:center;position:relative}
+.ring-label{position:absolute;text-align:center}
+.ring-label .big{font-size:22px;font-weight:700;color:var(--ink)}
+.ring-label .sm{font-size:11px;color:var(--ink-4)}
+.review-step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.review-step:last-child{border-bottom:none}
+.step-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.step-info{flex:1}
+.step-name{font-size:13px;font-weight:500;color:var(--ink)}
+.step-sub{font-size:12px;color:var(--ink-4)}
+.step-right{text-align:right;font-size:12px;font-weight:600}
+
+/* ── TRAINING ── */
+.training-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px}
+.tc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.tc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tc-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tc-branches{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+
+/* ── ANNOUNCEMENTS ── */
+.ann-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s}
+.ann-card:hover{border-color:var(--gold)}
+.ann-type-bar{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch}
+.ann-inner{flex:1;min-width:0}
+.ann-flex{display:flex;gap:12px}
+.ann-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.ann-body{font-size:13px;color:var(--ink-3);line-height:1.5;margin-bottom:8px}
+.ann-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.read-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.read-lbl{font-size:11px;color:var(--ink-4);flex-shrink:0}
+.mini-prog{flex:1;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.mini-fill{height:100%;border-radius:2px;background:var(--gold)}
+.read-pct{font-size:11px;font-weight:600;color:var(--ink-3);min-width:28px;text-align:right}
+
+/* ── COMMS ── */
+.comm-thread{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.comm-list{max-height:420px;overflow-y:auto;padding:12px}
+.comm-msg{padding:10px 12px;border-radius:var(--radius);background:var(--surface-2);margin-bottom:8px}
+.comm-msg.outbound{background:var(--gold-pale);border:1px solid rgba(184,150,46,0.2)}
+.comm-msg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.comm-from{font-size:12px;font-weight:600;color:var(--ink)}
+.comm-time{font-size:11px;color:var(--ink-4)}
+.comm-text{font-size:13px;color:var(--ink-2);line-height:1.5}
+.comm-branch-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:var(--gold-pale);color:var(--gold-dark);border:1px solid rgba(184,150,46,0.3)}
+.comm-compose{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}
+.comm-compose textarea{flex:1;min-height:52px;resize:none}
+.comm-compose .btn{align-self:flex-end;flex-shrink:0}
+
+/* ── BRANCH TRACKER ── */
+.bt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.bt-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
+.bt-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.bt-bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin:6px 0 4px}
+.bt-fill{height:100%;border-radius:3px}
+.bt-nums{font-size:11px;color:var(--ink-4);display:flex;justify-content:space-between}
+
+/* ── REPORTS ── */
+.report-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.report-row:last-child{border-bottom:none}
+.report-icon{width:38px;height:38px;border-radius:8px;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.report-icon svg{width:18px;height:18px;stroke:var(--gold-dark);fill:none;stroke-width:1.8}
+
+/* ── SETTINGS ── */
+.settings-section{margin-bottom:28px}
+.settings-title{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-info .name{font-size:13px;font-weight:500;color:var(--ink)}
+.setting-info .desc{font-size:12px;color:var(--ink-4);margin-top:1px}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--surface-3);position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;border:none}
+.toggle.on{background:var(--gold)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--white);transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+.toggle.on::after{transform:translateX(18px)}
+
+@media print{
+  .topbar,.sidebar,.btn,.filter-bar,.modal-bg{display:none!important}
+  .app-body{margin-top:0}
+  .content{padding:0}
+  .page{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a class="topbar-logo" href="#" onclick="return false">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L15.5 8.5H22L16.5 13L18.5 20L12 16L5.5 20L7.5 13L2 8.5H8.5L12 2Z"/></svg>
+    </div>
+    <span class="logo-text">White<span>gold</span></span>
+  </a>
+  <div class="topbar-divider"></div>
+  <nav class="topbar-nav">
+    <button class="tnav-btn active" onclick="goto('overview',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview
+    </button>
+    <button class="tnav-btn" onclick="goto('employees',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees
+    </button>
+    <button class="tnav-btn" onclick="goto('performance',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Performance
+    </button>
+    <button class="tnav-btn" onclick="goto('training',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Training
+    </button>
+    <button class="tnav-btn" onclick="goto('announcements',this)">
+      <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>Announcements
+    </button>
+    <button class="tnav-btn" onclick="goto('comms',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comms
+    </button>
+    <button class="tnav-btn" onclick="goto('reports',this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>Reports
+    </button>
+    <button class="tnav-btn" onclick="goto('settings',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M22 12H2m17.07 7.07A10 10 0 0 1 4.93 4.93"/></svg>Settings
+    </button>
+  </nav>
+  <div class="topbar-right">
+    <select class="branch-sel" id="global-branch" onchange="filterGlobal(this.value)">
+      <option value="all">All Branches</option>
+      <option value="Mumbai HQ">Mumbai HQ</option>
+      <option value="Delhi">Delhi</option>
+      <option value="Bengaluru">Bengaluru</option>
+      <option value="Chennai">Chennai</option>
+      <option value="Hyderabad">Hyderabad</option>
+    </select>
+    <button class="notif-btn" onclick="showToast('3 unread notifications','info')">
+      <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-dot"></span>
+    </button>
+    <div class="user-avatar">PM</div>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Navigation</div>
+    <button class="nav-item active" onclick="goto('overview',null,this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview
+    </button>
+    <button class="nav-item" onclick="goto('employees',null,this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees<span class="nav-badge green" id="sb-emp">1248</span>
+    </button>
+    <button class="nav-item" onclick="goto('performance',null,this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Performance
+    </button>
+    <button class="nav-item" onclick="goto('training',null,this)">
+      <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Training<span class="nav-badge amber" id="sb-train">3</span>
+    </button>
+    <button class="nav-item" onclick="goto('announcements',null,this)">
+      <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>Announcements<span class="nav-badge" id="sb-ann">4</span>
+    </button>
+    <button class="nav-item" onclick="goto('comms',null,this)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comms
+    </button>
+    <button class="nav-item" onclick="goto('reports',null,this)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Reports
+    </button>
+    <button class="nav-item" onclick="goto('settings',null,this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M4.93 19.07a10 10 0 0 0 14.14 0"/></svg>Settings
+    </button>
+
+    <div class="sidebar-stats">
+      <div class="stat-row"><span class="lbl">Avg performance</span><span class="val">78%</span></div>
+      <div class="stat-row"><span class="lbl">Training done</span><span class="val">64%</span></div>
+      <div class="stat-row"><span class="lbl">Open reviews</span><span class="val" id="sb-rev">147</span></div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ════ OVERVIEW ════ -->
+    <div class="page active" id="page-overview">
+      <div class="page-header">
+        <div class="page-title">Overview <small>Whitegold HR — All Branches · May 2026</small></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="window.print()">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print report
+          </button>
+          <button class="btn btn-primary" onclick="goto('employees',null,document.querySelectorAll('.nav-item')[1]);openEmpModal()">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add employee
+          </button>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-lbl"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Total employees</div>
+          <div class="metric-val" id="m-total">1,248</div>
+          <div class="metric-sub"><span class="badge badge-green">+12 this month</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-lbl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Active branches</div>
+          <div class="metric-val">5</div>
+          <div class="metric-sub">2 regions · North &amp; South</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-lbl"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Avg performance</div>
+          <div class="metric-val">78%</div>
+          <div class="metric-sub"><span class="badge badge-green">↑ 4% vs Q1</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-lbl"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>Training completion</div>
+          <div class="metric-val">64%</div>
+          <div class="metric-sub"><span class="badge badge-amber">3 programs overdue</span></div>
+        </div>
+      </div>
+
+      <div id="branch-cards-wrap" class="branch-cards"></div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Recent activity</div></div>
+          <div class="activity-feed">
+            <div class="af-item"><div class="af-dot" style="background:var(--gold)"></div><div><div class="af-text">Q2 performance reviews opened for all branches</div><div class="af-meta">All Branches · 2 days ago</div></div></div>
+            <div class="af-item"><div class="af-dot" style="background:#E24B4A"></div><div><div class="af-text">Safety compliance overdue — 38 employees in Chennai</div><div class="af-meta">Chennai · 5 days ago · <strong style="color:var(--red)">Urgent</strong></div></div></div>
+            <div class="af-item"><div class="af-dot" style="background:var(--green)"></div><div><div class="af-text">Bengaluru team hits 91% performance score — highest this quarter</div><div class="af-meta">Bengaluru · 1 week ago</div></div></div>
+            <div class="af-item"><div class="af-dot" style="background:var(--blue)"></div><div><div class="af-text">New onboarding workflow approved and scheduled for June 1</div><div class="af-meta">HR Central · 1 week ago</div></div></div>
+            <div class="af-item"><div class="af-dot" style="background:var(--purple)"></div><div><div class="af-text">Annual Awards nominations opened — 34 submissions so far</div><div class="af-meta">All Branches · 9 days ago</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <div class="card-title-left"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Top performers — May</div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="goto('performance',null,document.querySelectorAll('.nav-item')[2])">View all</button>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Employee</th><th>Branch</th><th>Score</th></tr></thead>
+            <tbody id="top-performers-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ EMPLOYEES ════ -->
+    <div class="page" id="page-employees">
+      <div class="page-header">
+        <div class="page-title">Employees <small id="emp-count-label">1,248 total across all branches</small></div>
+        <button class="btn btn-primary" onclick="openEmpModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add employee
+        </button>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="emp-search" placeholder="Search by name, role, branch..." oninput="renderEmployees()"/>
+        </div>
+        <select id="emp-branch-filter" style="width:150px" onchange="renderEmployees()">
+          <option value="all">All branches</option>
+          <option value="Mumbai HQ">Mumbai HQ</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Hyderabad">Hyderabad</option>
+        </select>
+        <select id="emp-status-filter" style="width:140px" onchange="renderEmployees()">
+          <option value="all">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Onboarding">Onboarding</option>
+          <option value="Under Review">Under Review</option>
+        </select>
+      </div>
+      <div id="emp-grid" class="emp-grid"></div>
+    </div>
+
+    <!-- ════ PERFORMANCE ════ -->
+    <div class="page" id="page-performance">
+      <div class="page-header">
+        <div class="page-title">Performance <small>Q2 2026 review cycle</small></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="goto('reports',null,document.querySelectorAll('.nav-item')[6])">Export report</button>
+          <button class="btn btn-primary" onclick="showToast('Reminder sent to all pending managers','success')">Send reminders</button>
+        </div>
+      </div>
+      <div class="grid3">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center">
+          <div style="font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Company avg</div>
+          <div style="font-size:36px;font-weight:700;color:var(--ink)">78%</div>
+          <div class="badge badge-green" style="margin-top:6px">↑ 4% from Q1</div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center">
+          <div style="font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Top branch</div>
+          <div style="font-size:36px;font-weight:700;color:var(--green)">91%</div>
+          <div class="badge badge-green" style="margin-top:6px">Bengaluru</div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-align:center">
+          <div style="font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Needs attention</div>
+          <div style="font-size:36px;font-weight:700;color:var(--amber)">61%</div>
+          <div class="badge badge-amber" style="margin-top:6px">Chennai</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Branch performance</div></div>
+          <table class="tbl" id="perf-branch-tbl"></table>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Review cycle progress</div></div>
+          <div id="review-steps"></div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="showToast('Q2 performance report generated','success')">Generate Q2 report</button>
+            <button class="btn btn-secondary" onclick="showToast('Reminders sent to 147 pending managers','info')">Send reminders</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Flagged employees — needs support</div>
+          <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="showToast('PIP template downloaded','success')">Download PIP template</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Employee</th><th>Branch</th><th>Dept</th><th>Score</th><th>Issue</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Manish Kumar</td><td>Chennai</td><td>Operations</td><td><span class="badge badge-red">51%</span></td><td>Attendance &amp; output</td><td><span class="badge badge-amber">PIP initiated</span></td></tr>
+              <tr><td>Kiran Lal</td><td>Chennai</td><td>Support</td><td><span class="badge badge-red">55%</span></td><td>Training incomplete</td><td><span class="badge badge-blue">Coaching assigned</span></td></tr>
+              <tr><td>Tarun Bose</td><td>Delhi</td><td>Sales</td><td><span class="badge badge-amber">62%</span></td><td>Missed targets</td><td><span class="badge badge-gray">Under review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ TRAINING ════ -->
+    <div class="page" id="page-training">
+      <div class="page-header">
+        <div class="page-title">Training programs <small>All active &amp; scheduled modules</small></div>
+        <button class="btn btn-primary" onclick="openTrainingModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New program
+        </button>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-lbl">Active modules</div><div class="metric-val">8</div><div class="metric-sub">Across all branches</div></div>
+        <div class="metric-card"><div class="metric-lbl">Completions (May)</div><div class="metric-val">394</div><div class="metric-sub"><span class="badge badge-green">↑ 18% vs Apr</span></div></div>
+        <div class="metric-card"><div class="metric-lbl">Overdue</div><div class="metric-val">3</div><div class="metric-sub"><span class="badge badge-red">Compliance risk</span></div></div>
+        <div class="metric-card"><div class="metric-lbl">Avg completion</div><div class="metric-val">64%</div><div class="metric-sub">Company-wide</div></div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="filterTraining('all',this)">All</button>
+        <button class="filter-chip" onclick="filterTraining('overdue',this)">Overdue</button>
+        <button class="filter-chip" onclick="filterTraining('on-track',this)">On track</button>
+        <button class="filter-chip" onclick="filterTraining('scheduled',this)">Scheduled</button>
+      </div>
+      <div id="training-list"></div>
+    </div>
+
+    <!-- ════ ANNOUNCEMENTS ════ -->
+    <div class="page" id="page-announcements">
+      <div class="page-header">
+        <div class="page-title">Announcements <small>Company-wide &amp; branch communications</small></div>
+        <button class="btn btn-primary" onclick="openAnnModal()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New announcement
+        </button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:16px">
+        <div>
+          <div class="filter-bar">
+            <button class="filter-chip active" onclick="filterAnn('all',this)">All</button>
+            <button class="filter-chip" onclick="filterAnn('general',this)">General</button>
+            <button class="filter-chip" onclick="filterAnn('urgent',this)">Urgent</button>
+            <button class="filter-chip" onclick="filterAnn('policy',this)">Policy</button>
+            <button class="filter-chip" onclick="filterAnn('event',this)">Event</button>
+            <button class="filter-chip" onclick="filterAnn('draft',this)">Drafts</button>
+          </div>
+          <div id="ann-list"></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Branch read rates</div></div>
+            <div id="branch-read-sidebar"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px">Quick stats</div>
+            <div style="display:grid;gap:8px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink-4)">Total published</span><span id="ann-stat-total" style="font-weight:600">4</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink-4)">Drafts</span><span id="ann-stat-drafts" style="font-weight:600;color:var(--amber)">1</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink-4)">Avg read rate</span><span style="font-weight:600;color:var(--green)">71%</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink-4)">Urgent active</span><span style="font-weight:600;color:var(--red)">1</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ COMMS ════ -->
+    <div class="page" id="page-comms">
+      <div class="page-header">
+        <div class="page-title">Communications <small>Direct messaging &amp; broadcast center</small></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>Broadcast message</div></div>
+          <div class="field">
+            <label class="field-lbl">Target branches</label>
+            <div class="check-grid" id="comm-branch-checks">
+              <label class="pill-check on"><input type="checkbox" checked value="Mumbai HQ" onchange="toggleCommBranch(this)">Mumbai HQ</label>
+              <label class="pill-check on"><input type="checkbox" checked value="Delhi" onchange="toggleCommBranch(this)">Delhi</label>
+              <label class="pill-check on"><input type="checkbox" checked value="Bengaluru" onchange="toggleCommBranch(this)">Bengaluru</label>
+              <label class="pill-check on"><input type="checkbox" checked value="Chennai" onchange="toggleCommBranch(this)">Chennai</label>
+              <label class="pill-check on"><input type="checkbox" checked value="Hyderabad" onchange="toggleCommBranch(this)">Hyderabad</label>
+              <label class="pill-check"><input type="checkbox" value="managers" onchange="toggleCommBranch(this)">Managers only</label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Subject</label>
+            <input type="text" id="comm-subject" placeholder="Message subject..."/>
+          </div>
+          <div class="field">
+            <label class="field-lbl">Message</label>
+            <textarea id="comm-body" placeholder="Write your message..." style="min-height:100px"></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="sendComm()">
+              <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send now
+            </button>
+            <button class="btn btn-secondary" onclick="showToast('Message saved as draft','info')">Save draft</button>
+          </div>
+        </div>
+        <div>
+          <div class="comm-thread">
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between">
+              Message feed
+              <span style="font-size:11px;color:var(--ink-4);font-weight:400" id="comm-count">5 messages</span>
+            </div>
+            <div class="comm-list" id="comm-feed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ REPORTS ════ -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div class="page-title">Reports <small>Export &amp; download HR data</small></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Available reports</div></div>
+          <div class="report-row">
+            <div class="report-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">Q2 2026 Performance Summary</div><div style="font-size:12px;color:var(--ink-4)">All branches · Full review cycle data</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="downloadReport('Q2_Performance_Summary')">Download</button>
+          </div>
+          <div class="report-row">
+            <div class="report-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">Training Completion Report</div><div style="font-size:12px;color:var(--ink-4)">All programs · May 2026</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="downloadReport('Training_Completion')">Download</button>
+          </div>
+          <div class="report-row">
+            <div class="report-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">Employee Directory Export</div><div style="font-size:12px;color:var(--ink-4)">Full staff list with status &amp; branch</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="downloadReport('Employee_Directory')">Download</button>
+          </div>
+          <div class="report-row">
+            <div class="report-icon"><svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">Announcement Read Rates</div><div style="font-size:12px;color:var(--ink-4)">Branch-wise engagement data</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="downloadReport('Announcement_Reads')">Download</button>
+          </div>
+          <div class="report-row">
+            <div class="report-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--ink)">Flagged Employees &amp; PIPs</div><div style="font-size:12px;color:var(--ink-4)">Underperformance &amp; action items</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px" onclick="downloadReport('Flagged_Employees')">Download</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-title-left"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Branch summary — Q2 2026</div></div>
+          <table class="tbl" id="report-branch-tbl"></table>
+          <div style="margin-top:14px;font-size:12px;color:var(--ink-4)">Data updated: May 7, 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ SETTINGS ════ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title">Settings <small>HR system configuration</small></div>
+        <button class="btn btn-primary" onclick="showToast('Settings saved successfully','success')">Save changes</button>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="settings-section">
+            <div class="settings-title">Notifications</div>
+            <div class="setting-row"><div class="setting-info"><div class="name">Review deadline reminders</div><div class="desc">Alert managers 7 days before review deadline</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div class="setting-info"><div class="name">Training overdue alerts</div><div class="desc">Notify HR when training passes deadline</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div class="setting-info"><div class="name">New employee onboarding</div><div class="desc">Automated welcome and task assignments</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div class="setting-info"><div class="name">Performance flag alerts</div><div class="desc">Alert when employee drops below 60%</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+            <div class="setting-row"><div class="setting-info"><div class="name">Announcement read receipts</div><div class="desc">Track when employees open announcements</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-section">
+            <div class="settings-title">Branch configuration</div>
+            <table class="tbl">
+              <thead><tr><th>Branch</th><th>HR Lead</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Mumbai HQ</td><td>Priya Shah</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td>Delhi</td><td>Amit Verma</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td>Bengaluru</td><td>Kavya Nair</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td>Chennai</td><td>Ravi Kumar</td><td><span class="badge badge-amber">Alert</span></td></tr>
+                <tr><td>Hyderabad</td><td>Sonal Reddy</td><td><span class="badge badge-green">Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="settings-section" style="margin-top:16px">
+            <div class="settings-title">Review cycle</div>
+            <div class="field"><label class="field-lbl">Q2 review deadline</label><input type="date" value="2026-05-25"/></div>
+            <div class="field"><label class="field-lbl">Performance floor (flag below)</label><input type="number" value="60" style="width:100px"/> %</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal-bg" id="modal-emp">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add new employee</span>
+      <button class="modal-close" onclick="closeModal('modal-emp')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label class="field-lbl">First name <span>*</span></label><input type="text" id="ef-fname" placeholder="Ananya"/></div>
+      <div class="field"><label class="field-lbl">Last name <span>*</span></label><input type="text" id="ef-lname" placeholder="Rao"/></div>
+      <div class="field"><label class="field-lbl">Email</label><input type="email" id="ef-email" placeholder="ananya@whitegold.in"/></div>
+      <div class="field"><label class="field-lbl">Phone</label><input type="text" id="ef-phone" placeholder="+91 98765 43210"/></div>
+      <div class="field"><label class="field-lbl">Branch <span>*</span></label>
+        <select id="ef-branch"><option value="">Select branch</option><option>Mumbai HQ</option><option>Delhi</option><option>Bengaluru</option><option>Chennai</option><option>Hyderabad</option></select>
+      </div>
+      <div class="field"><label class="field-lbl">Department <span>*</span></label>
+        <select id="ef-dept"><option value="">Select dept</option><option>Operations</option><option>Sales</option><option>HR</option><option>Finance</option><option>Technology</option><option>Marketing</option><option>Customer Support</option></select>
+      </div>
+      <div class="field"><label class="field-lbl">Role / Title</label><input type="text" id="ef-role" placeholder="Senior Manager"/></div>
+      <div class="field"><label class="field-lbl">Join date</label><input type="date" id="ef-date"/></div>
+    </div>
+    <div class="field"><label class="field-lbl">Status</label>
+      <select id="ef-status"><option value="Active">Active</option><option value="Onboarding">Onboarding</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="addEmployee()">Add employee</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-emp')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW TRAINING MODAL -->
+<div class="modal-bg" id="modal-training">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">New training program</span>
+      <button class="modal-close" onclick="closeModal('modal-training')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="field"><label class="field-lbl">Program name <span>*</span></label><input type="text" id="tf-name" placeholder="e.g. Leadership Essentials 2026"/></div>
+    <div class="form-grid">
+      <div class="field"><label class="field-lbl">Target audience</label>
+        <select id="tf-target"><option>All staff</option><option>Managers only</option><option>New joiners</option><option>Sales team</option><option>Finance team</option><option>Tech team</option></select>
+      </div>
+      <div class="field"><label class="field-lbl">Deadline</label><input type="date" id="tf-deadline"/></div>
+    </div>
+    <div class="field"><label class="field-lbl">Branches</label>
+      <div class="check-grid">
+        <label class="pill-check on" id="tc-Mumbai HQ"><input type="checkbox" checked value="Mumbai HQ">Mumbai HQ</label>
+        <label class="pill-check on" id="tc-Delhi"><input type="checkbox" checked value="Delhi">Delhi</label>
+        <label class="pill-check on" id="tc-Bengaluru"><input type="checkbox" checked value="Bengaluru">Bengaluru</label>
+        <label class="pill-check on" id="tc-Chennai"><input type="checkbox" checked value="Chennai">Chennai</label>
+        <label class="pill-check on" id="tc-Hyderabad"><input type="checkbox" checked value="Hyderabad">Hyderabad</label>
+      </div>
+    </div>
+    <div class="field"><label class="field-lbl">Description</label><textarea id="tf-desc" placeholder="What will employees learn and do..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="addTraining()">Create program</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-training')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW ANNOUNCEMENT MODAL -->
+<div class="modal-bg" id="modal-ann">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">New announcement</span>
+      <button class="modal-close" onclick="closeModal('modal-ann')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="field"><label class="field-lbl">Title <span>*</span></label><input type="text" id="af-title" placeholder="e.g. Q2 reviews now open"/></div>
+    <div class="field"><label class="field-lbl">Message <span>*</span></label><textarea id="af-body" placeholder="Full announcement text..." style="min-height:100px"></textarea></div>
+    <div class="form-grid">
+      <div class="field"><label class="field-lbl">Category</label>
+        <select id="af-type"><option value="general">General</option><option value="urgent">Urgent</option><option value="policy">Policy</option><option value="event">Event</option></select>
+      </div>
+      <div class="field"><label class="field-lbl">Priority</label>
+        <select id="af-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      </div>
+    </div>
+    <div class="field"><label class="field-lbl">Send to branches</label>
+      <div class="check-grid">
+        <label class="pill-check on" id="ac-Mumbai HQ"><input type="checkbox" checked value="Mumbai HQ">Mumbai HQ</label>
+        <label class="pill-check on" id="ac-Delhi"><input type="checkbox" checked value="Delhi">Delhi</label>
+        <label class="pill-check on" id="ac-Bengaluru"><input type="checkbox" checked value="Bengaluru">Bengaluru</label>
+        <label class="pill-check on" id="ac-Chennai"><input type="checkbox" checked value="Chennai">Chennai</label>
+        <label class="pill-check on" id="ac-Hyderabad"><input type="checkbox" checked value="Hyderabad">Hyderabad</label>
+      </div>
+    </div>
+    <div class="field"><label class="field-lbl">Action required</label>
+      <select id="af-action"><option value="">No action required</option><option>Acknowledge receipt</option><option>Complete training module</option><option>Submit form by deadline</option><option>Attend mandatory session</option><option>Review and confirm policy</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="publishAnn()">Publish</button>
+      <button class="btn btn-secondary" onclick="saveAnnDraft()">Save draft</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-ann')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE DETAIL MODAL -->
+<div class="modal-bg" id="modal-emp-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Employee profile</span>
+      <button class="modal-close" onclick="closeModal('modal-emp-detail')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div id="emp-detail-content"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+const BRANCHES = ['Mumbai HQ','Delhi','Bengaluru','Chennai','Hyderabad'];
+const BRANCH_STAFF = {'Mumbai HQ':342,'Delhi':278,'Bengaluru':231,'Chennai':214,'Hyderabad':183};
+const BRANCH_PERF = {'Mumbai HQ':84,'Delhi':72,'Bengaluru':91,'Chennai':61,'Hyderabad':69};
+const BRANCH_COLORS = {'Mumbai HQ':'#7F77DD','Delhi':'#378ADD','Bengaluru':'#639922','Chennai':'#E24B4A','Hyderabad':'#1D9E75'};
+const AVCOLORS = ['#EEEDFE','#EAF3DE','#E6F1FB','#FAEEDA','#FCEBEB','#E1F5EE','#FBEAF0'];
+const AVTCOLORS = ['#534AB7','#3B6D11','#185FA5','#854F0B','#A32D2D','#0F6E56','#993556'];
+
+let employees = [
+  {id:1,fname:'Ananya',lname:'Rao',email:'ananya@whitegold.in',phone:'+91 98000 10001',branch:'Bengaluru',dept:'Operations',role:'Operations Lead',date:'2023-03-01',status:'Active',score:96},
+  {id:2,fname:'Sahil',lname:'Khanna',email:'sahil@whitegold.in',phone:'+91 98000 10002',branch:'Mumbai HQ',dept:'Sales',role:'Senior Sales Exec',date:'2022-06-15',status:'Active',score:94},
+  {id:3,fname:'Priya',lname:'Mehta',email:'priya@whitegold.in',phone:'+91 98000 10003',branch:'Delhi',dept:'HR',role:'HR Manager',date:'2021-09-01',status:'Active',score:91},
+  {id:4,fname:'Rohan',lname:'Verma',email:'rohan@whitegold.in',phone:'+91 98000 10004',branch:'Hyderabad',dept:'Technology',role:'Tech Lead',date:'2022-01-20',status:'Active',score:88},
+  {id:5,fname:'Nisha',lname:'Gupta',email:'nisha@whitegold.in',phone:'+91 98000 10005',branch:'Delhi',dept:'Marketing',role:'Brand Manager',date:'2023-07-11',status:'Active',score:85},
+  {id:6,fname:'Deepa',lname:'Sharma',email:'deepa@whitegold.in',phone:'+91 98000 10006',branch:'Chennai',dept:'Finance',role:'Finance Analyst',date:'2026-04-20',status:'Onboarding',score:0},
+  {id:7,fname:'Manish',lname:'Kumar',email:'manish@whitegold.in',phone:'+91 98000 10007',branch:'Chennai',dept:'Operations',role:'Operations Exec',date:'2022-11-05',status:'Under Review',score:51},
+  {id:8,fname:'Kiran',lname:'Lal',email:'kiran@whitegold.in',phone:'+91 98000 10008',branch:'Chennai',dept:'Support',role:'Support Specialist',date:'2023-08-14',status:'Active',score:55},
+  {id:9,fname:'Tarun',lname:'Bose',email:'tarun@whitegold.in',phone:'+91 98000 10009',branch:'Delhi',dept:'Sales',role:'Sales Exec',date:'2022-03-22',status:'Active',score:62},
+  {id:10,fname:'Kavya',lname:'Nair',email:'kavya@whitegold.in',phone:'+91 98000 10010',branch:'Bengaluru',dept:'HR',role:'HR Lead',date:'2020-07-01',status:'Active',score:89},
+];
+
+let trainings = [
+  {id:1,name:'Compliance & Safety 2026',target:'All staff',deadline:'2026-05-31',branches:BRANCHES,completion:47,status:'overdue',desc:'Mandatory annual safety and compliance training for all staff.'},
+  {id:2,name:'Leadership Essentials',target:'Managers only',deadline:'2026-06-30',branches:BRANCHES,completion:82,status:'on-track',desc:'Core leadership skills for all people managers.'},
+  {id:3,name:'Digital Tools Bootcamp',target:'New joiners',deadline:'2026-07-15',branches:BRANCHES,completion:93,status:'on-track',desc:'Onboarding module for all digital tools used at Whitegold.'},
+  {id:4,name:'Customer Experience',target:'Sales & Front-line',deadline:'2026-06-15',branches:['Mumbai HQ','Delhi','Chennai'],completion:61,status:'on-track',desc:'Building exceptional customer-facing skills and service standards.'},
+  {id:5,name:'Financial Literacy',target:'Finance team',deadline:'2026-07-31',branches:['Mumbai HQ','Delhi','Bengaluru'],completion:28,status:'on-track',desc:'Core financial principles for non-finance employees.'},
+  {id:6,name:'Diversity & Inclusion',target:'All staff',deadline:'2026-08-31',branches:BRANCHES,completion:12,status:'scheduled',desc:'Fostering an inclusive and equitable workplace culture.'},
+];
+
+let announcements = [
+  {id:1,title:'Q2 performance reviews now open',body:'All managers are required to complete Q2 performance reviews by May 25, 2026. Log into the HR portal to begin. Employees should complete self-assessments before May 20.',type:'policy',priority:'high',branches:BRANCHES,date:'May 5, 2026',action:'Submit form by deadline',status:'published',reads:{'Mumbai HQ':79,'Delhi':65,'Bengaluru':88,'Chennai':52,'Hyderabad':71}},
+  {id:2,title:'Safety compliance training — Chennai branch overdue',body:'38 employees in the Chennai branch have not completed the mandatory Safety Compliance 2026 module. Branch managers must follow up immediately. Deadline extended to May 15.',type:'urgent',priority:'high',branches:['Chennai'],date:'May 3, 2026',action:'Complete training module',status:'published',reads:{'Chennai':44}},
+  {id:3,title:'New onboarding workflow effective June 1',body:'A revised onboarding process will be rolled out from June 1. All HR leads must review the updated checklist. New joiner coordinators will receive a separate briefing on May 20.',type:'policy',priority:'medium',branches:BRANCHES,date:'May 1, 2026',action:'Review and confirm policy',status:'published',reads:{'Mumbai HQ':91,'Delhi':84,'Bengaluru':95,'Chennai':61,'Hyderabad':78}},
+  {id:4,title:'Annual Awards nominations open until May 20',body:'Whitegold Annual Awards 2026 nominations are now open. Submit nominations for colleagues who have shown outstanding performance, leadership, or innovation via the portal.',type:'event',priority:'low',branches:BRANCHES,date:'Apr 28, 2026',action:'Submit form by deadline',status:'published',reads:{'Mumbai HQ':82,'Delhi':74,'Bengaluru':90,'Chennai':58,'Hyderabad':69}},
+  {id:5,title:'Mental Health Awareness Week — June (Draft)',body:'Placeholder — needs final approval from HR Director before publishing.',type:'general',priority:'low',branches:['Mumbai HQ','Delhi','Bengaluru'],date:'Draft',action:'',status:'draft',reads:{}},
+];
+
+let messages = [
+  {from:'HR Central',branch:'All branches',subject:'Q2 Reviews Open',text:'Q2 performance reviews are now open. All managers to submit by May 25.',time:'2 days ago',out:true},
+  {from:'HR Central',branch:'Chennai',subject:'Training Overdue',text:'Reminder: Safety compliance training is overdue for 38 employees in Chennai. Please follow up immediately.',time:'5 days ago',out:true},
+  {from:'Mumbai HQ',branch:'Mumbai HQ',subject:'Office renovation',text:'Floors 3–4 renovation runs May 12–16. Affected teams will work remotely.',time:'1 week ago',out:false},
+  {from:'HR Central',branch:'All branches',subject:'Annual Awards',text:'Nominations for Whitegold Annual Awards 2026 are now open. Deadline: May 20.',time:'9 days ago',out:true},
+  {from:'Bengaluru',branch:'Bengaluru',subject:'Q1 Achievement',text:'Bengaluru team achieved 91% performance score — highest in company this quarter!',time:'2 weeks ago',out:false},
+];
+
+let annFilter='all', trainingFilter='all', empFilter={search:'',branch:'all',status:'all'};
+
+function goto(page, topBtn, sideBtn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tnav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(topBtn) topBtn.classList.add('active');
+  if(sideBtn) sideBtn.classList.add('active');
+  if(page==='overview'){renderOverview();}
+  if(page==='employees'){renderEmployees();}
+  if(page==='performance'){renderPerformance();}
+  if(page==='training'){renderTraining();}
+  if(page==='announcements'){renderAnnouncements();}
+  if(page==='comms'){renderComms();}
+  if(page==='reports'){renderReports();}
+}
+
+function initials(e){return (e.fname[0]+e.lname[0]).toUpperCase();}
+function avbg(e){const i=e.id%AVCOLORS.length;return AVCOLORS[i];}
+function avtc(e){const i=e.id%AVTCOLORS.length;return AVTCOLORS[i];}
+function scoreClass(s){return s>=80?'badge-green':s>=60?'badge-amber':'badge-red';}
+function scoreColor(s){return s>=80?'var(--green)':s>=60?'var(--amber)':'var(--red)';}
+function statusClass(s){return s==='Active'?'badge-green':s==='Onboarding'?'badge-gold':s==='Under Review'?'badge-red':'badge-gray';}
+function perfColor(p){return p>=80?'#639922':p>=60?'#BA7517':'#E24B4A';}
+
+function renderOverview(){
+  const bcw=document.getElementById('branch-cards-wrap');
+  bcw.innerHTML=BRANCHES.map(b=>{
+    const p=BRANCH_PERF[b];const c=BRANCH_COLORS[b];
+    return`<div class="branch-card${p<65?' alert':''}" onclick="document.getElementById('global-branch').value='${b}';filterGlobal('${b}')">
+      <div class="bc-name">${b}</div>
+      <div class="bc-count">${BRANCH_STAFF[b]}</div>
+      <div class="bc-role">employees</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-4)">
+        <span>Perf.</span><span style="font-weight:600;color:${perfColor(p)}">${p}%</span>
+      </div>
+      <div class="bc-bar"><div class="bc-fill" style="width:${p}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+  const top=[...employees].sort((a,b)=>b.score-a.score).slice(0,5);
+  document.getElementById('top-performers-tbl').innerHTML=top.map(e=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar-circle" style="width:28px;height:28px;font-size:11px;background:${avbg(e)};color:${avtc(e)}">${initials(e)}</div>${e.fname} ${e.lname}</div></td>
+      <td>${e.branch}</td>
+      <td><span class="badge ${scoreClass(e.score)}">${e.score}%</span></td>
+    </tr>`).join('');
+}
+
+function renderEmployees(){
+  const q=(document.getElementById('emp-search')||{value:''}).value.toLowerCase();
+  const br=(document.getElementById('emp-branch-filter')||{value:'all'}).value;
+  const st=(document.getElementById('emp-status-filter')||{value:'all'}).value;
+  let list=employees.filter(e=>{
+    if(br!=='all'&&e.branch!==br)return false;
+    if(st!=='all'&&e.status!==st)return false;
+    const full=`${e.fname} ${e.lname} ${e.role} ${e.branch} ${e.dept}`.toLowerCase();
+    if(q&&!full.includes(q))return false;
+    return true;
+  });
+  const lbl=document.getElementById('emp-count-label');
+  if(lbl) lbl.textContent=`${list.length} employee${list.length!==1?'s':''}`;
+  const grid=document.getElementById('emp-grid');
+  if(!grid)return;
+  grid.innerHTML=list.map(e=>`
+    <div class="emp-card" onclick="openEmpDetail(${e.id})">
+      <div class="avatar-circle" style="width:42px;height:42px;font-size:14px;background:${avbg(e)};color:${avtc(e)}">${initials(e)}</div>
+      <div class="emp-info">
+        <div class="emp-name">${e.fname} ${e.lname}</div>
+        <div class="emp-role">${e.role||e.dept} · ${e.branch}</div>
+        <div class="emp-badges">
+          <span class="badge ${statusClass(e.status)}">${e.status}</span>
+          ${e.score>0?`<span class="badge ${scoreClass(e.score)}">${e.score}%</span>`:''}
+        </div>
+      </div>
+    </div>`).join('')||`<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>No employees found</p></div>`;
+  document.getElementById('sb-emp').textContent=employees.length;
+}
+
+function renderPerformance(){
+  const tbl=document.getElementById('perf-branch-tbl');
+  tbl.innerHTML=`<thead><tr><th>Branch</th><th>Score</th><th>Reviews done</th><th>Status</th></tr></thead><tbody>`+
+  BRANCHES.map(b=>{const p=BRANCH_PERF[b];const done=Math.floor(BRANCH_STAFF[b]*(p/100));
+    return`<tr><td>${b}</td><td><strong style="color:${perfColor(p)}">${p}%</strong></td>
+    <td>${done}/${BRANCH_STAFF[b]}</td>
+    <td><span class="badge ${p>=80?'badge-green':p>=65?'badge-gold':'badge-red'}">${p>=80?'Excellent':p>=65?'On track':'Needs attention'}</span></td></tr>`;
+  }).join('')+'</tbody>';
+  const steps=[
+    {name:'Self-assessments submitted',pct:74,color:'var(--gold)'},
+    {name:'Manager reviews complete',pct:58,color:'#378ADD'},
+    {name:'360° feedback collected',pct:41,color:'#1D9E75'},
+    {name:'Calibration sessions held',pct:22,color:'#BA7517'},
+  ];
+  document.getElementById('review-steps').innerHTML=steps.map(s=>`
+    <div class="review-step">
+      <div style="flex:1">
+        <div class="step-name">${s.name}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+          <div class="prog-track" style="width:100%;flex:1"><div class="prog-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+          <span style="font-size:12px;font-weight:600;min-width:30px;text-align:right">${s.pct}%</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderTraining(){
+  let list=trainings.filter(t=>trainingFilter==='all'||t.status===trainingFilter);
+  const tc={'overdue':'#E24B4A','on-track':'#639922','scheduled':'#534AB7'};
+  const icons={'overdue':'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>',
+               'on-track':'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+               'scheduled':'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'};
+  document.getElementById('training-list').innerHTML=list.map(t=>`
+    <div class="training-card">
+      <div class="tc-header">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div class="tc-icon" style="background:${tc[t.status]}22;color:${tc[t.status]}">
+            <svg viewBox="0 0 24 24">${icons[t.status]}</svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--ink)">${t.name}</div>
+            <div style="font-size:12px;color:var(--ink-4);margin-top:2px">${t.target} · Due: ${t.deadline}</div>
+            <div style="font-size:13px;color:var(--ink-3);margin-top:4px">${t.desc}</div>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:20px;font-weight:700;color:${tc[t.status]}">${t.completion}%</div>
+          <span class="badge ${t.status==='overdue'?'badge-red':t.status==='on-track'?'badge-green':'badge-purple'}">${t.status==='on-track'?'On track':t.status.charAt(0).toUpperCase()+t.status.slice(1)}</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="prog-track" style="width:100%;flex:1"><div class="prog-fill" style="width:${t.completion}%;background:${tc[t.status]}"></div></div>
+        <span style="font-size:12px;font-weight:600;min-width:32px;text-align:right;color:${tc[t.status]}">${t.completion}%</span>
+      </div>
+      <div class="tc-branches">${t.branches.map(b=>`<span class="badge badge-gold">${b}</span>`).join('')}</div>
+    </div>`).join('')||`<div class="empty"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg><p>No programs in this category</p></div>`;
+  document.getElementById('sb-train').textContent=trainings.filter(t=>t.status==='overdue').length;
+}
+
+function renderAnnouncements(){
+  const TYPE={'general':'#7F77DD','urgent':'#E24B4A','policy':'#378ADD','event':'#639922','draft':'#9E9891'};
+  const TNAME={'general':'General','urgent':'Urgent','policy':'Policy','event':'Event','draft':'Draft'};
+  let list=annFilter==='all'?announcements:annFilter==='draft'?announcements.filter(a=>a.status==='draft'):announcements.filter(a=>a.type===annFilter&&a.status!=='draft');
+  document.getElementById('ann-list').innerHTML=list.map(a=>{
+    const c=a.status==='draft'?'#9E9891':TYPE[a.type];
+    const avg=a.branches.length?Math.round(a.branches.reduce((s,b)=>s+(a.reads[b]||0),0)/a.branches.length):0;
+    return`<div class="ann-card" onclick="showAnnDetail(${a.id})">
+      <div class="ann-flex">
+        <div class="ann-type-bar" style="background:${c}"></div>
+        <div class="ann-inner">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+            <span class="badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${TNAME[a.status==='draft'?'draft':a.type]}</span>
+            ${a.priority==='high'?'<span class="badge badge-red">High priority</span>':a.priority==='medium'?'<span class="badge badge-amber">Medium</span>':''}
+            ${a.status==='draft'?'<span class="badge badge-gray">Draft</span>':''}
+          </div>
+          <div class="ann-title">${a.title}</div>
+          <div class="ann-body">${a.body.length>120?a.body.slice(0,120)+'…':a.body}</div>
+          <div class="ann-footer">${a.branches.map(b=>`<span class="badge badge-gold">${b}</span>`).join('')}
+            ${a.action?`<span class="badge badge-blue">${a.action}</span>`:''}
+          </div>
+          ${a.status!=='draft'?`<div class="read-row"><span class="read-lbl">Avg read</span><div class="mini-prog"><div class="mini-fill" style="width:${avg}%"></div></div><span class="read-pct">${avg}%</span></div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('')||`<div class="empty"><svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/></svg><p>No announcements here</p></div>`;
+  
+  const brs=document.getElementById('branch-read-sidebar');
+  const pub=announcements.filter(a=>a.status==='published');
+  brs.innerHTML=BRANCHES.map(b=>{
+    const avg=pub.filter(a=>a.branches.includes(b)).length?Math.round(pub.filter(a=>a.branches.includes(b)).reduce((s,a)=>s+(a.reads[b]||0),0)/pub.filter(a=>a.branches.includes(b)).length):0;
+    return`<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${b}</span><span style="font-weight:600;color:${perfColor(avg)}">${avg}%</span></div>
+      <div class="prog-track" style="width:100%"><div class="prog-fill" style="width:${avg}%;background:${perfColor(avg)}"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('ann-stat-total').textContent=announcements.filter(a=>a.status==='published').length;
+  document.getElementById('ann-stat-drafts').textContent=announcements.filter(a=>a.status==='draft').length;
+  document.getElementById('sb-ann').textContent=announcements.filter(a=>a.status==='published').length;
+}
+
+function showAnnDetail(id){
+  const a=announcements.find(x=>x.id===id); if(!a)return;
+  const TYPE={'general':'#7F77DD','urgent':'#E24B4A','policy':'#378ADD','event':'#639922'};
+  const c=a.status==='draft'?'#9E9891':TYPE[a.type]||'#7F77DD';
+  showToast(`Viewing: ${a.title.slice(0,40)}…`,'info');
+}
+
+function renderComms(){
+  const feed=document.getElementById('comm-feed'); if(!feed)return;
+  feed.innerHTML=messages.map(m=>`
+    <div class="comm-msg${m.out?' outbound':''}">
+      <div class="comm-msg-head">
+        <span class="comm-from">${m.from}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="comm-branch-tag">${m.branch}</span>
+          <span class="comm-time">${m.time}</span>
+        </div>
+      </div>
+      ${m.subject?`<div style="font-size:11px;font-weight:600;color:var(--ink-4);margin-bottom:3px">${m.subject}</div>`:''}
+      <div class="comm-text">${m.text}</div>
+    </div>`).join('');
+  document.getElementById('comm-count').textContent=messages.length+' messages';
+}
+
+function renderReports(){
+  const tbl=document.getElementById('report-branch-tbl');
+  tbl.innerHTML=`<thead><tr><th>Branch</th><th>Staff</th><th>Perf.</th><th>Training</th><th>Reviews</th></tr></thead><tbody>`+
+  BRANCHES.map(b=>{const p=BRANCH_PERF[b];
+    return`<tr><td>${b}</td><td>${BRANCH_STAFF[b]}</td>
+    <td><span class="badge ${p>=80?'badge-green':p>=65?'badge-gold':'badge-red'}">${p}%</span></td>
+    <td>${Math.floor(Math.random()*30+50)}%</td>
+    <td>${Math.floor(BRANCH_STAFF[b]*0.65)}/${BRANCH_STAFF[b]}</td></tr>`;
+  }).join('')+'</tbody>';
+}
+
+function filterAnn(f,btn){annFilter=f;document.querySelectorAll('#page-announcements .filter-chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAnnouncements();}
+function filterTraining(f,btn){trainingFilter=f;document.querySelectorAll('#page-training .filter-chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTraining();}
+function filterGlobal(v){if(v!=='all'){document.getElementById('emp-branch-filter').value=v;}else{document.getElementById('emp-branch-filter').value='all';}showToast('Filtered to: '+(v==='all'?'All branches':v),'info');}
+
+function toggleCommBranch(cb){cb.parentElement.classList.toggle('on',cb.checked);}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openEmpModal(){document.getElementById('ef-date').value=new Date().toISOString().split('T')[0];openModal('modal-emp');}
+function openTrainingModal(){document.getElementById('tf-deadline').value='';openModal('modal-training');}
+function openAnnModal(){openModal('modal-ann');}
+
+function addEmployee(){
+  const fname=document.getElementById('ef-fname').value.trim();
+  const lname=document.getElementById('ef-lname').value.trim();
+  const branch=document.getElementById('ef-branch').value;
+  const dept=document.getElementById('ef-dept').value;
+  if(!fname||!lname){showToast('First and last name are required','error');return;}
+  if(!branch){showToast('Please select a branch','error');return;}
+  if(!dept){showToast('Please select a department','error');return;}
+  employees.unshift({
+    id:Date.now(),fname,lname,
+    email:document.getElementById('ef-email').value,
+    phone:document.getElementById('ef-phone').value,
+    branch,dept,
+    role:document.getElementById('ef-role').value||dept+' Staff',
+    date:document.getElementById('ef-date').value,
+    status:document.getElementById('ef-status').value,
+    score:0
+  });
+  closeModal('modal-emp');
+  ['ef-fname','ef-lname','ef-email','ef-phone','ef-role'].forEach(id=>document.getElementById(id).value='');
+  renderEmployees();
+  showToast(`${fname} ${lname} added to ${branch}`,'success');
+}
+
+function openEmpDetail(id){
+  const e=employees.find(x=>x.id===id); if(!e)return;
+  document.getElementById('emp-detail-content').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+      <div class="avatar-circle" style="width:56px;height:56px;font-size:18px;background:${avbg(e)};color:${avtc(e)}">${initials(e)}</div>
+      <div>
+        <div style="font-size:18px;font-weight:600;color:var(--ink)">${e.fname} ${e.lname}</div>
+        <div style="font-size:13px;color:var(--ink-4)">${e.role||e.dept} · ${e.branch}</div>
+        <div style="margin-top:6px;display:flex;gap:6px"><span class="badge ${statusClass(e.status)}">${e.status}</span>${e.score>0?`<span class="badge ${scoreClass(e.score)}">${e.score}% performance</span>`:''}</div>
+      </div>
+    </div>
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      <tr><td style="padding:7px 0;color:var(--ink-4);width:40%">Email</td><td style="padding:7px 0;color:var(--blue)">${e.email||'—'}</td></tr>
+      <tr><td style="padding:7px 0;color:var(--ink-4);border-top:1px solid var(--border)">Phone</td><td style="padding:7px 0;border-top:1px solid var(--border)">${e.phone||'—'}</td></tr>
+      <tr><td style="padding:7px 0;color:var(--ink-4);border-top:1px solid var(--border)">Branch</td><td style="padding:7px 0;border-top:1px solid var(--border)">${e.branch}</td></tr>
+      <tr><td style="padding:7px 0;color:var(--ink-4);border-top:1px solid var(--border)">Department</td><td style="padding:7px 0;border-top:1px solid var(--border)">${e.dept}</td></tr>
+      <tr><td style="padding:7px 0;color:var(--ink-4);border-top:1px solid var(--border)">Join date</td><td style="padding:7px 0;border-top:1px solid var(--border)">${e.date||'—'}</td></tr>
+    </table>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-emp-detail')">Close</button>
+      <button class="btn btn-danger" onclick="removeEmployee(${e.id})">Remove employee</button>
+    </div>`;
+  openModal('modal-emp-detail');
+}
+
+function removeEmployee(id){
+  const e=employees.find(x=>x.id===id);
+  employees=employees.filter(x=>x.id!==id);
+  closeModal('modal-emp-detail');renderEmployees();
+  showToast(`${e.fname} ${e.lname} removed`,'info');
+}
+
+function addTraining(){
+  const name=document.getElementById('tf-name').value.trim();
+  if(!name){showToast('Please enter a program name','error');return;}
+  const checks=[...document.querySelectorAll('#modal-training .pill-check.on input')].map(i=>i.value);
+  trainings.unshift({
+    id:Date.now(),name,
+    target:document.getElementById('tf-target').value,
+    deadline:document.getElementById('tf-deadline').value||'TBD',
+    branches:checks.length?checks:BRANCHES,
+    completion:0,status:'scheduled',
+    desc:document.getElementById('tf-desc').value||'New training program.'
+  });
+  closeModal('modal-training');
+  document.getElementById('tf-name').value='';document.getElementById('tf-desc').value='';
+  renderTraining();
+  showToast(`Training program "${name}" created`,'success');
+}
+
+function publishAnn(){
+  const title=document.getElementById('af-title').value.trim();
+  const body=document.getElementById('af-body').value.trim();
+  if(!title||!body){showToast('Title and message are required','error');return;}
+  const checks=[...document.querySelectorAll('#modal-ann .pill-check.on input')].map(i=>i.value);
+  if(!checks.length){showToast('Select at least one branch','error');return;}
+  const reads={};checks.forEach(b=>reads[b]=Math.floor(Math.random()*25+5));
+  const d=new Date();
+  announcements.unshift({
+    id:Date.now(),title,body,
+    type:document.getElementById('af-type').value,
+    priority:document.getElementById('af-priority').value,
+    branches:checks,
+    date:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+    action:document.getElementById('af-action').value,
+    status:'published',reads
+  });
+  closeModal('modal-ann');
+  ['af-title','af-body'].forEach(id=>document.getElementById(id).value='');
+  renderAnnouncements();
+  showToast(`Announcement sent to ${checks.length} branch${checks.length>1?'es':''}`,'success');
+}
+
+function saveAnnDraft(){
+  const title=document.getElementById('af-title').value.trim()||'Untitled draft';
+  announcements.unshift({id:Date.now(),title,body:document.getElementById('af-body').value,type:'general',priority:'low',branches:['Mumbai HQ'],date:'Draft',action:'',status:'draft',reads:{}});
+  closeModal('modal-ann');renderAnnouncements();
+  showToast('Draft saved','info');
+}
+
+function sendComm(){
+  const subj=document.getElementById('comm-subject').value.trim();
+  const body=document.getElementById('comm-body').value.trim();
+  if(!body){showToast('Please write a message','error');return;}
+  const branches=[...document.querySelectorAll('#comm-branch-checks .pill-check.on input')].map(i=>i.value);
+  messages.unshift({from:'HR Central',branch:branches.length===5?'All branches':branches.join(', '),subject:subj,text:body,time:'Just now',out:true});
+  document.getElementById('comm-subject').value='';document.getElementById('comm-body').value='';
+  renderComms();
+  showToast(`Message sent to ${branches.length} branch${branches.length!==1?'es':''}`,'success');
+}
+
+function downloadReport(name){
+  const data='data:text/plain;charset=utf-8,Whitegold HR Report: '+name+'\nGenerated: '+new Date().toLocaleDateString()+'\n\nBranch Summary:\n'+BRANCHES.map(b=>b+': '+BRANCH_STAFF[b]+' staff, '+BRANCH_PERF[b]+'% performance').join('\n');
+  const a=document.createElement('a');a.href=data;a.download='Whitegold_'+name+'.txt';a.click();
+  showToast('Report downloaded: '+name.replace(/_/g,' '),'success');
+}
+
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  const colors={'success':'var(--green)','error':'#E24B4A','info':'var(--gold)','warning':'var(--amber)'};
+  t.className='toast';t.style.borderLeftColor=colors[type]||'var(--gold)';t.textContent=msg;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+document.querySelectorAll('.pill-check').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+document.querySelectorAll('#modal-training .pill-check, #modal-ann .pill-check').forEach(el=>el.addEventListener('click',function(){this.classList.toggle('on');}));
+
+renderOverview();renderEmployees();renderPerformance();renderTraining();renderAnnouncements();renderComms();renderReports();
+</script>
+</body>
+</html>
